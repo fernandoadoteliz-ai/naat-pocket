@@ -1,6 +1,6 @@
 // The only file that talks to the network. The owner's key reaches one private
 // repo, naat-cloud; everything the app reads or writes is a file there.
-import { MESSAGE_PATH } from "./thread.js";
+import { parsePath } from "./thread.js";
 
 const API = "https://api.github.com";
 export const REPO = "naat-cloud";
@@ -43,13 +43,13 @@ export function connect(key) {
       return owner;
     },
 
-    /** Every message file as { path, sha }, oldest first. */
+    /** Every message file as { path, sha, id }, oldest first. */
     async listMessages() {
       const { tree } = await call("GET", `${base}/git/trees/main?recursive=1`);
       return tree
-        .filter((f) => MESSAGE_PATH.test(f.path))
-        .map(({ path, sha }) => ({ path, sha }))
-        .sort((a, b) => (a.path < b.path ? -1 : 1));
+        .map(({ path, sha }) => ({ path, sha, id: parsePath(path)?.id }))
+        .filter((f) => f.id)
+        .sort((a, b) => (a.id < b.id ? -1 : 1));
     },
 
     async readBlob(sha) {

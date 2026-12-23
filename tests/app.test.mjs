@@ -101,6 +101,17 @@ test("a long chat loads its last part first", async () => {
   assert.equal(await page.locator(".me").count(), 55);
 });
 
+test("a Shortcut capture shows up in its place in the chat", async () => {
+  const [day, time] = new Date(Date.now() - 90000).toISOString().split("T");
+  const page = await open(fakeGitHub({
+    [pathFor(ago(120), "me")]: "before\n",
+    [`chat/phone/${day}-${time.slice(0, 8).replace(/:/g, "")}+0000.md`]: "from the Shortcut\n",
+    [pathFor(ago(60), "me")]: "after\n",
+  }));
+  await page.waitForSelector("text=from the Shortcut");
+  assert.deepEqual(await page.locator(".me").allInnerTexts().then((t) => t.map((x) => x.replace(/❯\s*/, ""))), ["before", "from the Shortcut", "after"]);
+});
+
 test("commands: help lists them, look changes the background, out forgets the key", async () => {
   const page = await open(fakeGitHub());
   await page.click("text=commands");

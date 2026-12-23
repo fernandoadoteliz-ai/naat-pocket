@@ -1,6 +1,6 @@
 // The conversation: what's cached on this phone, what's waiting to be sent, and
 // what's new in the repo. No DOM; the screen redraws when `onChange` fires.
-import { idFor, parseMessage, pathFor, unanswered } from "./thread.js";
+import { idFor, parseMessage, parsePath, pathFor, unanswered } from "./thread.js";
 
 const PAGE = 40;
 
@@ -85,7 +85,7 @@ export class Chat {
       fresh.forEach((f, i) => (this.texts[f.path] = texts[i]));
       // Keep only this window, so the phone's copy stays small.
       const keep = new Set(window.map((f) => f.path));
-      for (const path of Object.keys(this.texts)) if (!keep.has(path) && path < (window[0]?.path ?? "")) delete this.texts[path];
+      for (const path of Object.keys(this.texts)) if (!keep.has(path) && parsePath(path).id < (window[0]?.id ?? "")) delete this.texts[path];
       this.save();
       this.error = null;
     } catch (e) {

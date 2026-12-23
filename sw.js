@@ -1,5 +1,5 @@
 // Opens offline, and shows a notification when a reply lands. Pushes carry no text.
-const CACHE = "naat-1";
+const CACHE = "naat-2";
 const FILES = ["./", "style.css", "manifest.webmanifest", "icon-180.png", "src/app.js", "src/chat.js", "src/github.js", "src/markdown.js", "src/push.js", "src/thread.js",
   "fonts/jetbrains-mono-latin-400-normal.woff2", "fonts/jetbrains-mono-latin-700-normal.woff2"];
 

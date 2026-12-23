@@ -2,7 +2,19 @@
 //   chat/2026-12/20261223T035512123Z-me.md     what the owner wrote, as is
 //   chat/2026-12/20261223T035630456Z-naat.md   a reply, with `through: <id>` on top:
 //                                              the last message it answers
-export const MESSAGE_PATH = /^chat\/\d{4}-\d{2}\/(\d{8}T\d{9}Z)-(me|naat)\.md$/;
+//   chat/phone/2026-12-22-215512-0600.md       sent by the iPhone Shortcut; the name is
+//                                              its local time and offset from UTC
+const MESSAGE = /^chat\/\d{4}-\d{2}\/(\d{8}T\d{9}Z)-(me|naat)\.md$/;
+const CAPTURE = /^chat\/phone\/(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})([+-]\d{2})(\d{2})\.md$/;
+
+/** { id, who } for a message file, null for anything else. */
+export function parsePath(path) {
+  const m = MESSAGE.exec(path);
+  if (m) return { id: m[1], who: m[2] };
+  const c = CAPTURE.exec(path);
+  const date = c && new Date(`${c[1]}T${c[2]}:${c[3]}:${c[4]}${c[5]}:${c[6]}`);
+  return date && !Number.isNaN(date.getTime()) ? { id: idFor(date), who: "me" } : null;
+}
 
 export function idFor(date) {
   return date.toISOString().replace(/[-:.]/g, "");
@@ -18,9 +30,9 @@ export function pathFor(id, who) {
 }
 
 export function parseMessage(path, text) {
-  const m = MESSAGE_PATH.exec(path);
-  if (!m) return null;
-  const [, id, who] = m;
+  const file = parsePath(path);
+  if (!file) return null;
+  const { id, who } = file;
   if (who === "me") return { id, who, text: text.trimEnd() };
   const head = /^---\n([\s\S]*?)\n---\n?/.exec(text);
   const through = head && /^through:\s*(\S+)/m.exec(head[1]);

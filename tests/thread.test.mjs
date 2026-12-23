@@ -21,6 +21,12 @@ test("other files are not messages", () => {
   assert.equal(parseMessage("inbox/20261223T035512123Z-me.md", "x"), null);
 });
 
+test("a Shortcut capture is the owner's message, at the time in its name", () => {
+  const m = parseMessage("chat/phone/2026-12-22-215512-0600.md", "Buy milk\n");
+  assert.deepEqual([m.id, m.who, m.text], ["20261223T035512000Z", "me", "Buy milk"]);
+  assert.equal(parseMessage("chat/phone/2026-12-22-215512.md", "x"), null);
+});
+
 test("a message waits until a reply covers it", () => {
   const [a, b, c] = [me("2026-12-23T01:00:00Z"), me("2026-12-23T01:00:10Z"), me("2026-12-23T01:00:40Z")];
   // c was written before the reply landed, but the reply doesn't cover it.

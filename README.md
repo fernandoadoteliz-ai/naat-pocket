@@ -14,6 +14,10 @@ phone ──▶ your private repo "naat-cloud" ──▶ a Claude run on your ow
 
 This repo holds only the app. Your notes and your key are never in it.
 
+## Send to it from anywhere
+
+An iPhone Shortcut can drop a thought, a link or dictated text into the same chat, from the Share Sheet, Siri or the Action button: [docs/shortcut.md](docs/shortcut.md).
+
 ## Your key
 
 You sign in with a fine-grained GitHub key that opens only `naat-cloud` (Contents and Issues: read and write). It is stored in this app on your phone and sent only to `api.github.com`; the page's security policy blocks every other address. If you lose the phone, [delete the key](https://github.com/settings/personal-access-tokens).
