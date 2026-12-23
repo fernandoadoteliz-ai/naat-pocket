@@ -1,0 +1,35 @@
+// Opens offline, and shows a notification when a reply lands. Pushes carry no text.
+const CACHE = "naat-1";
+const FILES = ["./", "style.css", "manifest.webmanifest", "icon-180.png", "src/app.js", "src/chat.js", "src/github.js", "src/markdown.js", "src/push.js", "src/thread.js",
+  "fonts/jetbrains-mono-latin-400-normal.woff2", "fonts/jetbrains-mono-latin-700-normal.woff2"];
+
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const name of await caches.keys()) if (name !== CACHE) await caches.delete(name);
+  await self.clients.claim();
+})()));
+
+// Network first, so a new version shows up on the next open.
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const res = await fetch(e.request);
+      if (res.ok) await cache.put(e.request, res.clone());
+      return res;
+    } catch {
+      return (await cache.match(e.request, { ignoreSearch: true })) ?? Response.error();
+    }
+  })());
+});
+
+self.addEventListener("push", (e) => e.waitUntil(self.registration.showNotification("na'at", { body: "New message", tag: "naat", icon: "icon-180.png" })));
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: "window" });
+    return open ? open.focus() : self.clients.openWindow("./");
+  })());
+});

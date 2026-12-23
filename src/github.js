@@ -1,0 +1,86 @@
+// The only file that talks to the network. The owner's key reaches one private
+// repo, naat-cloud; everything the app reads or writes is a file there.
+import { MESSAGE_PATH } from "./thread.js";
+
+const API = "https://api.github.com";
+export const REPO = "naat-cloud";
+const BELL = "na'at bell";
+
+export class GitHubError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const encode = (text) => btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(""));
+const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+export function connect(key) {
+  let base = "";
+
+  async function call(method, path, body) {
+    const res = await fetch(API + path, {
+      method,
+      // Ask GitHub each time; unchanged answers come back as free 304s.
+      cache: "no-cache",
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/vnd.github+json" },
+      body: body && JSON.stringify(body),
+    });
+    if (!res.ok) throw new GitHubError(res.status, (await res.json().catch(() => ({}))).message ?? res.statusText);
+    return res.status === 204 ? null : res.json();
+  }
+
+  return {
+    /** Check the key and find its owner's naat-cloud. Throws a GitHubError. */
+    async signIn(login) {
+      const owner = login ?? (await call("GET", "/user")).login;
+      base = `/repos/${owner}/${REPO}`;
+      if (!login) {
+        const repo = await call("GET", base);
+        if (!repo.private) throw new GitHubError(0, "naat-cloud is public. Make it private first.");
+      }
+      return owner;
+    },
+
+    /** Every message file as { path, sha }, oldest first. */
+    async listMessages() {
+      const { tree } = await call("GET", `${base}/git/trees/main?recursive=1`);
+      return tree
+        .filter((f) => MESSAGE_PATH.test(f.path))
+        .map(({ path, sha }) => ({ path, sha }))
+        .sort((a, b) => (a.path < b.path ? -1 : 1));
+    },
+
+    async readBlob(sha) {
+      return decode((await call("GET", `${base}/git/blobs/${sha}`)).content);
+    },
+
+    /** Create or replace a file. A reply landing at the same moment moves main, so try again. */
+    async write(path, text, message, { replace = false } = {}) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          let sha;
+          if (replace) sha = await call("GET", `${base}/contents/${path}`).then((f) => f.sha, (e) => { if (e.status !== 404) throw e; });
+          await call("PUT", `${base}/contents/${path}`, { message, content: encode(text), branch: "main", sha });
+          return;
+        } catch (e) {
+          // 422 without a sha: the file exists, so an earlier try did arrive.
+          if (e.status === 422 && !replace) return;
+          if (e.status !== 409 || attempt === 4) throw e;
+          await new Promise((r) => setTimeout(r, 300 * attempt));
+        }
+      }
+    },
+
+    /** Editing one issue is what starts Claude. It holds a message id, never text. */
+    async ring(id, known) {
+      const body = `This issue is a doorbell, not a chat. na'at pocket edits it to start a run.\n\nLast message: ${id}`;
+      let number = known;
+      if (!number) number = (await call("GET", `${base}/issues?state=open&per_page=100`)).find((i) => i.title === BELL)?.number;
+      if (!number) number = (await call("POST", `${base}/issues`, { title: BELL, body: "Setting up." })).number;
+      await call("PATCH", `${base}/issues/${number}`, { body });
+      return number;
+    },
+  };
+}

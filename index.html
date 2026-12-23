@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="na'at">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>na'at</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header><b class="accent">na'at</b><span id="where">Whole life</span><span id="state" role="status"></span></header>
+<main id="log" aria-live="polite"></main>
+<footer>
+  <form id="composer" autocomplete="off">
+    <span class="prompt" aria-hidden="true">❯</span>
+    <textarea id="input" rows="1" aria-label="Message"></textarea>
+    <span class="tag" id="tag">orchestrator</span>
+  </form>
+  <nav id="hints"></nav>
+</footer>
+</body>
+</html>
