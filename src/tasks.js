@@ -6,7 +6,7 @@
 export const LIST = "context/tasks.json";
 const NOTE = /^inbox\/[\p{L}\p{N}][\p{L}\p{N}._ -]*\.md$/u;
 const TICK = /^ticks\/([0-9a-f]{14})\.json$/;
-const AREAS = ["self", "vessel", "tribe", "world", "craft", "engine", "fuel", "sanctuary", "playground"];
+export const AREAS = ["self", "vessel", "tribe", "world", "craft", "engine", "fuel", "sanctuary", "playground"];
 const DAYS_AHEAD = 14;
 
 export const tickPath = (id) => `ticks/${id}.json`;

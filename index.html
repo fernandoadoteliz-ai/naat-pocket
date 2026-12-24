@@ -17,16 +17,25 @@
 <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><b class="accent">na'at</b><span id="where">Whole life</span><span id="state" role="status"></span><button id="switch" hidden></button></header>
-<main id="log" aria-live="polite"></main>
-<main id="tasks" aria-label="Ongoing tasks" hidden></main>
+<header><b class="accent">na'at</b><nav id="tabs" hidden></nav><span id="state" role="status"></span></header>
+<main id="tasks" aria-label="Tasks"></main>
+<main id="review" aria-label="Review" hidden></main>
+<div id="notice" role="status"></div>
+<div id="settings" hidden></div>
 <footer>
   <form id="composer" autocomplete="off">
     <span class="prompt" aria-hidden="true">❯</span>
-    <textarea id="input" rows="1" aria-label="Message"></textarea>
-    <span class="tag" id="tag">orchestrator</span>
+    <textarea id="input" rows="1" aria-label="New task or note"></textarea>
+    <span class="tag" id="tag"></span>
   </form>
-  <nav id="hints"></nav>
+  <div id="hints">
+    <button id="signin"><b>↵</b> sign in</button>
+    <div id="add" hidden>
+      <label class="when"><span id="day">no date</span><input id="when" type="date" aria-label="Date"></label>
+      <button id="add-note">+ note</button>
+      <button id="add-task"><b>+ task</b></button>
+    </div>
+  </div>
 </footer>
 </body>
 </html>

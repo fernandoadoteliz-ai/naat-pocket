@@ -27,44 +27,66 @@ body {
 .bad { color: var(--bad); }
 
 [hidden] { display: none !important; }
-header { display: flex; gap: 1.2rem; align-items: center; min-height: 52px; padding: 4px 6px 0 18px; }
-#switch { padding: 0 12px; }
-#switch b { color: var(--accent); }
-#where { font-weight: 700; }
+header { display: flex; align-items: center; min-height: 52px; padding: 4px 18px 0; }
+#tabs { display: flex; margin-left: 8px; }
+#tabs button { font-size: 15px; }
+#tabs button[aria-current=true] { color: var(--fg); font-weight: 700; }
+#tabs b { color: var(--accent); }
 #state { margin-left: auto; color: var(--faint); font-size: 13px; }
 
-#log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 18px; -webkit-overflow-scrolling: touch; }
-#tasks { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 max(24px, env(safe-area-inset-bottom)); }
-#tasks h2 { font-size: 13px; font-weight: 400; color: var(--faint); padding: 18px 18px 6px; }
-#tasks h2.bad { color: var(--bad); }
-.task { display: flex; gap: 14px; width: 100%; padding: 9px 18px; text-align: left; font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
-.task > span { min-width: 0; }
-.task small { display: block; color: var(--muted); font-size: 13px; }
-.task .mark { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--muted); border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; color: var(--ok); }
-.task .mark.none { border: 0; color: var(--faint); font-size: 15px; }
-.task.done .what { color: var(--faint); text-decoration: line-through; }
-.task.done .mark { border-color: var(--ok); }
+main { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 18px; }
+h2 { font-size: 13px; font-weight: 400; color: var(--faint); padding: 18px 18px 6px; }
+h2.bad { color: var(--bad); }
+h2.split { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 0 18px; }
+h2.split > span:last-child { padding: 12px; }
+h2.split button { color: var(--accent); }
 .about { font-size: 13px; padding: 4px 18px; }
 .task + .about { padding-top: 22px; }
-.about p + p { margin-top: .6em; }
-.day { color: var(--faint); font-size: 13px; padding: 14px 18px 8px; }
-.me { display: flex; gap: 12px; background: var(--band); padding: 13px 18px; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.naat, .local { padding: 8px 18px 6px 39px; overflow-wrap: anywhere; }
-.meta { color: var(--faint); font-size: 13px; margin-top: 4px; }
-.naat > * + *, .local > * + * { margin-top: .6em; }
-.naat ul, .naat ol { padding-left: 0; list-style: none; }
-.naat li { display: flex; gap: 1ch; }
-.naat li > span:first-child { color: var(--muted); flex: none; }
-.naat li.in { padding-left: 2ch; }
-.naat h3 { font-size: inherit; color: var(--fg); }
-.naat code { background: var(--band); padding: 0 4px; font: inherit; }
-.naat pre { background: var(--band); padding: 10px 12px; overflow-x: auto; }
-.naat pre code { padding: 0; }
+.about p + p, .signin p + p { margin-top: .6em; }
+.empty, .signin { padding: 18px; }
+.empty { color: var(--muted); }
+small { display: block; color: var(--muted); font-size: 13px; }
+
+.task { display: flex; gap: 14px; width: 100%; padding: 9px 18px; text-align: left; font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
+.task > span { min-width: 0; }
+.task .note { white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mark { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--muted); border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; color: var(--ok); }
+.mark.none { border: 0; color: var(--faint); font-size: 15px; }
+.done .what { color: var(--faint); text-decoration: line-through; }
+.done .mark { border-color: var(--ok); }
+
+article { padding: 8px 18px; overflow-wrap: anywhere; }
+article > * + * { margin-top: .6em; }
+article ul { padding-left: 0; list-style: none; }
+article li { display: flex; gap: 1ch; }
+article li > span:first-child { color: var(--muted); flex: none; }
+article li.in { padding-left: 2ch; }
+article h3 { font-size: inherit; }
+article code { background: var(--band); padding: 0 4px; font: inherit; }
+article pre { background: var(--band); padding: 10px 12px; overflow-x: auto; }
 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
-.step { display: flex; gap: 14px; margin: 10px 18px 10px 22px; padding-left: 15px; border-left: 2px solid var(--accent); color: var(--muted); }
-.step.bad { border-color: var(--bad); color: var(--bad); }
-.step time { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; }
+.sorted { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 7px 18px; }
+.sorted > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* 16px, or iOS zooms the page when a field gets focus. */
+select, .own input { font: 16px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace; color: var(--fg); background: var(--band); border: 0; border-radius: 6px; min-height: 44px; padding: 0 10px; }
+select { flex: none; appearance: none; color: var(--accent); }
+select:disabled { color: var(--muted); opacity: 1; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 18px; flex: none; }
+.sorted .choices { padding: 0; }
+.choices button { background: var(--band); border-radius: 6px; font-size: 15px; color: var(--fg); padding: 0 16px; }
+.choices .yes { color: var(--accent); }
+.question { padding: 8px 18px 2px; }
+.settled { color: var(--ok); padding: 2px 18px 8px; }
+.sorted .settled { padding: 0; font-size: 13px; flex: none; }
+.own { display: flex; gap: 8px; padding: 4px 6px 8px 18px; }
+.own input { flex: 1; min-width: 0; }
+.own input::placeholder { color: var(--faint); }
+
+#notice { color: var(--muted); font-size: 13px; padding: 0 18px 8px; }
+#notice:empty { display: none; }
+#notice.bad { color: var(--bad); }
+#settings { display: flex; justify-content: space-between; padding: 0 6px max(10px, env(safe-area-inset-bottom)); }
 
 footer { padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
 #composer { position: relative; display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 14px; }
@@ -77,14 +99,17 @@ footer { padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
 #input::placeholder { color: var(--faint); }
 #input.key { -webkit-text-security: disc; }
 .tag { position: absolute; right: 14px; bottom: -.8em; padding: 0 8px; background: var(--bg); color: var(--faint); font-size: 13px; line-height: 1.6; }
-#hints { display: flex; align-items: center; padding: 8px 2px 0; }
-#hints button + button { border-left: 1px solid var(--line); }
-/* On a phone, send sits under the right thumb. */
-@media (pointer: coarse) {
-  #hints .send { order: 1; margin-left: auto; padding: 0 18px; }
-  #hints button + button { border: 0; }
-  #hints .send b { color: var(--accent); }
-}
+.tag:empty { display: none; }
+#hints { padding: 6px 2px 0; }
+#signin { display: block; margin-left: auto; }
+#signin b, #add b { color: var(--accent); }
+#add { display: flex; align-items: center; }
+#add button { font-size: 15px; }
+.when { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 12px; margin-right: auto; color: var(--muted); font-size: 13px; }
+/* The date field lies over its label, invisible, so a tap opens the phone's own picker. */
+.when input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.when input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+.when:focus-within { outline: 1px solid var(--accent); }
 
 button { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; border-radius: 0; padding: 0 12px; min-height: 44px; cursor: pointer; }
 button b { color: var(--fg); }
@@ -92,7 +117,3 @@ button:active { background: var(--band); }
 @media (hover: hover) { button:hover { background: var(--band); } }
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 #input:focus-visible { outline: 0; }
-.rows button { display: flex; gap: 2ch; width: 100%; padding: 0; text-align: left; font-size: inherit; align-items: center; }
-.rows button b { flex: none; width: 9ch; color: var(--accent); font-weight: 400; }
-.earlier { display: block; margin: 0 auto; }
-.cta { color: var(--accent); }

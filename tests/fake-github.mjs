@@ -5,13 +5,14 @@ export const KEY = "test-key";
 const sha = (text) => createHash("sha1").update(text).digest("hex");
 
 export function fakeGitHub(files = {}) {
-  const hub = { files: { ...files }, issues: [], rings: 0, conflicts: 0, offline: false, calls: [] };
+  const hub = { files: { ...files }, issues: [], rings: 0, conflicts: 0, offline: false, calls: [], gist: {} };
   hub.route = (page) => page.route("https://api.github.com/**", (route) => {
     if (hub.offline) return route.abort();
     const req = route.request();
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
     const send = (status, body) => route.fulfill({ status, headers: cors, json: body });
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    if (new URL(req.url()).pathname === "/gists/abc") return req.headers().authorization ? send(403, {}) : send(200, { files: hub.gist });
     if (req.headers().authorization !== `Bearer ${KEY}`) return send(401, { message: "Bad credentials" });
     const path = decodeURIComponent(new URL(req.url()).pathname);
     const body = req.postDataJSON?.() ?? null;
@@ -31,6 +32,7 @@ export function fakeGitHub(files = {}) {
       if (req.method() === "DELETE") return old === undefined ? send(404, {}) : (delete hub.files[file], send(200, {}));
       if (hub.conflicts > 0) return hub.conflicts--, send(409, { message: "is at abc but expected def" });
       if (old !== undefined && !body.sha) return send(422, { message: '"sha" wasn\'t supplied.' });
+      if (old !== undefined && body.sha !== sha(old)) return send(409, { message: "does not match" });
       hub.files[file] = Buffer.from(body.content, "base64").toString();
       return send(201, {});
     }

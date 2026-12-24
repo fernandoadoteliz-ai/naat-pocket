@@ -50,19 +50,18 @@ export function connect(key) {
       return decode((await call("GET", `${base}/git/blobs/${sha}`)).content);
     },
 
-    /** Create or replace a file. A reply landing at the same moment moves main, so try again. */
-    async write(path, text, message, { replace = false } = {}) {
+    /** Create or replace a file. A note landing at the same moment moves main, so try again. */
+    async write(path, text, message) {
+      let sha;
       for (let attempt = 1; ; attempt++) {
         try {
-          let sha;
-          if (replace) sha = await call("GET", `${base}/contents/${path}`).then((f) => f.sha, (e) => { if (e.status !== 404) throw e; });
           await call("PUT", `${base}/contents/${path}`, { message, content: encode(text), branch: "main", sha });
           return;
         } catch (e) {
-          // 422 without a sha: the file exists, so an earlier try did arrive.
-          if (e.status === 422 && !replace) return;
-          if (e.status !== 409 || attempt === 4) throw e;
-          await new Promise((r) => setTimeout(r, 300 * attempt));
+          // 422 without a sha: the file exists. It may be this very write, sent twice.
+          if (e.status !== 409 && !(e.status === 422 && !sha) || attempt === 5) throw e;
+          if (e.status === 409) await new Promise((r) => setTimeout(r, 300 * attempt));
+          sha = await call("GET", `${base}/contents/${path}`).then((f) => f.sha, (x) => { if (x.status !== 404) throw x; });
         }
       }
     },
@@ -82,14 +81,20 @@ export function connect(key) {
       }
     },
 
-    /** Editing one issue is what starts Claude. It holds a message id, never text. */
-    async ring(id, known) {
-      const body = `This issue is a doorbell, not a chat. na'at pocket edits it to start a run.\n\nLast message: ${id}`;
-      let number = known;
-      if (!number) number = (await call("GET", `${base}/issues?state=open&per_page=100`)).find((i) => i.title === BELL)?.number;
-      if (!number) number = (await call("POST", `${base}/issues`, { title: BELL, body: "Setting up." })).number;
-      await call("PATCH", `${base}/issues/${number}`, { body });
-      return number;
+    /** Editing one issue is what starts Claude. It holds a time, never text. */
+    async ring() {
+      const body = `This issue is a doorbell, not a chat. na'at pocket edits it to start a run.\n\nLast ring: ${new Date().toISOString()}`;
+      const number = (await call("GET", `${base}/issues?state=open&per_page=100`)).find((i) => i.title === BELL)?.number;
+      if (number) return void (await call("PATCH", `${base}/issues/${number}`, { body }));
+      const made = await call("POST", `${base}/issues`, { title: BELL, body: "Setting up." });
+      await call("PATCH", `${base}/issues/${made.number}`, { body });
+    },
+
+    /** The old Shortcut's gist. Read without the key, which has no rights there. */
+    async readGist(id) {
+      const res = await fetch(`${API}/gists/${encodeURIComponent(id)}`, { cache: "no-cache", headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new GitHubError(res.status, res.statusText);
+      return (await res.json()).files;
     },
   };
 }

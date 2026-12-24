@@ -1,24 +1,26 @@
 # na'at pocket
 
-Chat with your [na'at](https://github.com/fernandoadoteliz-ai) orchestrator from your phone. A small web app with a terminal look: no server, no build step, no dependencies, no tracking.
+The phone side of [na'at](https://github.com/fernandoadoteliz-ai), a personal assistant: tick off tasks, jot notes, and check how an AI sorted them. A small web app with a terminal look: no server, no build step, no dependencies, no tracking.
 
 ```
-phone ──▶ your private repo "naat-cloud" ──▶ a Claude run on your own plan
-  ▲                                                   │
-  └────────────── reply, as a new file ◀──────────────┘
+phone ──notes, ticks, answers──▶ your private repo "naat-cloud" ◀──tasks── your computer
+  ▲                                     │        ▲
+  └────── review, notification ─────────┘        └── a Claude run, once a day
 ```
 
-1. Each message you send becomes one file in `naat-cloud`, a private GitHub repo you own.
-2. The app edits one issue there, "na'at bell". It holds a message id, never text. That edit starts a [Claude Code cloud task](https://code.claude.com/docs/en/routines).
-3. The run answers with another file, and the app shows it.
+- **Tasks** is the first screen: what your computer last sent (`context/tasks.json`) and newer to-dos from your phone. Tap one to tick it. Your computer ticks it in the vault at its next sync. Repeating tasks can't be ticked here, because Obsidian makes their next date.
+- **The box** adds a task or a note. A task is on the list at once, without AI. A note waits to be sorted in the evening, or when you tap "sort now". Both are kept on the phone until GitHub has them.
+- **Review** shows how na'at sorted your notes, up to three questions and the weekend plan. You approve, move, answer, keep or drop with a tap, and it counts how often the sorting was right.
 
-The **tasks** button shows what's ongoing: the open tasks your computer last sent (`context/tasks.json`) plus newer to-dos from your phone notes, with the time of that list on top. Tap one to tick it. The tick waits in `ticks/` and your computer ticks the task in the vault the next time na'at opens there. No AI runs for this. Repeating tasks can't be ticked here, because Obsidian makes their next date.
+It began as a chat. Using it showed that the Claude app is a better place to talk, and that a phone screen is best for adding, checking and approving.
+
+Every change is one small file, so the phone, the computer and the Claude run never write over each other. "Sort now" edits one issue in naat-cloud, "na'at bell", which starts a [Claude Code cloud task](https://code.claude.com/docs/en/routines). It holds a time, never your words.
 
 This repo holds only the app. Your notes and your key are never in it.
 
 ## Send to it from anywhere
 
-An iPhone Shortcut can drop a thought, a link or dictated text into the same chat, from the Share Sheet, Siri or the Action button: [docs/shortcut.md](docs/shortcut.md).
+An iPhone Shortcut can add a thought, a link or dictated text to the same notes, from the Share Sheet, Siri or the Action button: [docs/shortcut.md](docs/shortcut.md).
 
 ## Your key
 

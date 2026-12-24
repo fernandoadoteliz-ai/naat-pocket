@@ -1,13 +1,13 @@
 # na'at pocket
 
-A web app to chat with the na'at orchestrator and tick off ongoing tasks, installed on an iPhone's Home Screen. Plain JavaScript modules served as they are by GitHub Pages from `main`: a push to `main` is a release.
+The phone side of na'at: tasks, a quick add and a review screen, installed on an iPhone's Home Screen. Not a chat. Plain JavaScript modules served as they are by GitHub Pages from `main`: a push to `main` is a release.
 
 ## Where things live
-- `src/thread.js`: the chat as files, pure. The same format is read by `bin/chat.mjs` in the private `naat-cloud` repo; change both together.
-- `src/chat.js`: cache, outbox and refresh. No DOM.
+- `src/files.js`: naat-cloud as this phone sees it: cache, and changes waiting to be sent. Every change the app makes goes through `put`. No DOM.
 - `src/github.js`: the only file that uses the network.
-- `src/app.js`: the screen, the `/` commands, polling. `src/markdown.js`: replies as DOM nodes.
-- `src/tasks.js`: the task list and ticks as files, pure. The same file is `bin/tasks.mjs` in naat-cloud, and `src/phone/cloud-tasks.ts` in naat-manager writes the list; change them together. `src/tasklist.js`: cache and unsent ticks, no DOM. `src/tasks-screen.js`: draws them.
+- `src/tasks.js`: the task list and ticks as files, pure. The same file is `bin/tasks.mjs` in naat-cloud, and `src/phone/cloud-tasks.ts` in naat-manager writes the list; change them together.
+- `src/review.js`: quick notes, reviews and answers as files, pure. `bin/review.mjs` in naat-cloud describes the format, and `src/phone/cloud.ts` and `cloud-notes.ts` in naat-manager read it; change them together.
+- `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/review-screen.js`: the two screens. `src/markdown.js`: text as DOM nodes.
 - `src/push.js` and `sw.js`: notifications and offline.
 
 ## Rules
