@@ -9,6 +9,7 @@ The phone side of na'at: tasks, a quick add and a review screen, installed on an
 - `src/review.js`: quick notes, reviews and answers as files, pure. `bin/review.mjs` in naat-cloud describes the format, and `src/phone/cloud.ts` and `cloud-notes.ts` in naat-manager read it; change them together.
 - `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/review-screen.js`: the two screens. `src/markdown.js`: text as DOM nodes.
 - `src/push.js` and `sw.js`: notifications and offline.
+- `src/boot.js`: a message when the app can't start. `src/update.js`: moves an open app to a new version.
 
 ## Rules
 - No dependencies, no build step. Ask before adding either.
@@ -16,4 +17,5 @@ The phone side of na'at: tasks, a quick add and a review screen, installed on an
 - Never use `innerHTML`. Don't loosen the Content-Security-Policy in `index.html`.
 - Colors follow `src/tui/render/theme.ts` in naat-manager. Minimal is the point: a new control has to earn its place.
 - A new file in `src/` goes in the list in `sw.js`.
+- Every release needs a new `CACHE` name in `sw.js`, or phones keep the old version. `npm test` prints the name to use.
 - Files stay under 250 lines. Run `npm test` before you say you're done.

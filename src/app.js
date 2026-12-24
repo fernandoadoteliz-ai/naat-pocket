@@ -8,6 +8,7 @@ import { pushSupported, subscribe } from "./push.js";
 import { capturePath, fromGist, openCount, reviews, SETTINGS, taskFile, unsorted, wanted } from "./review.js";
 import { ReviewScreen } from "./review-screen.js";
 import { dayLabel, drawTasks, localDay, tasksOf } from "./tasks-screen.js";
+import { keepUpdated } from "./update.js";
 
 const $ = (id) => document.getElementById(id);
 const input = $("input"), when = $("when");
@@ -237,7 +238,7 @@ visualViewport?.addEventListener("resize", () => {
   scrollTo(0, 0);
 });
 
-navigator.serviceWorker?.register("sw.js");
+keepUpdated();
 applyLook();
 start();
 if (!touch) input.focus();
