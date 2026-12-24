@@ -26,11 +26,27 @@ body {
 .muted { color: var(--muted); }
 .bad { color: var(--bad); }
 
-header { display: flex; gap: 1.2rem; align-items: baseline; padding: 14px 18px 10px; }
+[hidden] { display: none !important; }
+header { display: flex; gap: 1.2rem; align-items: center; min-height: 52px; padding: 4px 6px 0 18px; }
+#switch { padding: 0 12px; }
+#switch b { color: var(--accent); }
 #where { font-weight: 700; }
 #state { margin-left: auto; color: var(--faint); font-size: 13px; }
 
 #log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 18px; -webkit-overflow-scrolling: touch; }
+#tasks { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 max(24px, env(safe-area-inset-bottom)); }
+#tasks h2 { font-size: 13px; font-weight: 400; color: var(--faint); padding: 18px 18px 6px; }
+#tasks h2.bad { color: var(--bad); }
+.task { display: flex; gap: 14px; width: 100%; padding: 9px 18px; text-align: left; font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
+.task > span { min-width: 0; }
+.task small { display: block; color: var(--muted); font-size: 13px; }
+.task .mark { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--muted); border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; color: var(--ok); }
+.task .mark.none { border: 0; color: var(--faint); font-size: 15px; }
+.task.done .what { color: var(--faint); text-decoration: line-through; }
+.task.done .mark { border-color: var(--ok); }
+.about { font-size: 13px; padding: 4px 18px; }
+.task + .about { padding-top: 22px; }
+.about p + p { margin-top: .6em; }
 .day { color: var(--faint); font-size: 13px; padding: 14px 18px 8px; }
 .me { display: flex; gap: 12px; background: var(--band); padding: 13px 18px; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .naat, .local { padding: 8px 18px 6px 39px; overflow-wrap: anywhere; }

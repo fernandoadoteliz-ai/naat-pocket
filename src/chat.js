@@ -14,6 +14,7 @@ export class Chat {
     this.outbox = JSON.parse(store.getItem("naat.outbox") ?? "[]");
     this.shown = PAGE;
     this.total = 0;
+    this.repo = null; // every file in naat-cloud, as of the last refresh
     this.error = null;
   }
 
@@ -77,7 +78,8 @@ export class Chat {
 
   async refresh() {
     try {
-      const files = await this.github.listMessages();
+      this.repo = await this.github.listFiles();
+      const files = this.repo.map((f) => ({ ...f, id: parsePath(f.path)?.id })).filter((f) => f.id).sort((a, b) => (a.id < b.id ? -1 : 1));
       this.total = files.length;
       const window = files.slice(-this.shown);
       const fresh = window.filter((f) => !(f.path in this.texts));

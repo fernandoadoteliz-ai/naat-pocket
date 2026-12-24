@@ -1,8 +1,11 @@
-// The screen: sign-in, the chat and the / commands.
+// The screen: sign-in, the chat, the / commands and the way to the tasks.
 import { Chat } from "./chat.js";
 import { connect } from "./github.js";
+import { applyLook, nextLook } from "./look.js";
 import { el, markdown } from "./markdown.js";
 import { pushSupported, subscribe } from "./push.js";
+import { TaskList } from "./tasklist.js";
+import { drawTasks, dueCount, localDay } from "./tasks-screen.js";
 import { answerSeconds, clock, dateOf } from "./thread.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,12 +18,14 @@ const installed = matchMedia("(display-mode: standalone)").matches || navigator.
 
 let github = null;
 let chat = null;
+let tasklist = null;
+let settled = null; // while the tasks are open: the ones ticked before
 let notes = []; // lines the app itself shows under the chat, gone on the next message
 let polling = 0;
 
 const COMMANDS = {
   "/notify": ["tell me when na'at replies", notify],
-  "/look": ["black or gray background", look],
+  "/look": ["black or gray background", () => say(`Background: ${nextLook()}.`)],
   "/out": ["sign out of this phone", signOut],
 };
 
@@ -85,7 +90,20 @@ function waitingRow(first) {
   return el("div", { className: "step" }, "na'at is on it", el("time", {}, clock(seconds)));
 }
 
+function drawSwitch() {
+  $("switch").hidden = !chat;
+  $("tasks").hidden = !settled;
+  log.hidden = !!settled;
+  document.querySelector("footer").hidden = !!settled;
+  $("where").textContent = settled ? "Ongoing tasks" : "Whole life";
+  if (!chat) return;
+  const due = dueCount(tasklist.tasks(localDay()), localDay());
+  $("switch").replaceChildren(...(settled ? ["chat"] : ["tasks", ...(due ? [" ", el("b", {}, String(due))] : [])]));
+  if (settled) drawTasks($("tasks"), tasklist, settled, localDay());
+}
+
 function draw(toEnd = false) {
+  drawSwitch();
   if (!chat) drawSignIn();
   else drawChat(toEnd);
   const error = chat?.error;
@@ -106,6 +124,13 @@ function resize() {
 }
 
 // --- actions -------------------------------------------------------------
+
+function switchScreen() {
+  settled = settled ? null : new Set(tasklist.tasks(localDay()).filter((t) => t.done).map((t) => t.id));
+  $("tasks").scrollTop = 0;
+  draw(true);
+  poll();
+}
 
 async function submit() {
   const text = input.value.trim();
@@ -137,28 +162,15 @@ async function signIn(key) {
 }
 
 function signOut() {
-  if (chat.outbox.length) return say("A message hasn't been sent yet. Sign out once you're back online.");
+  if (chat.outbox.length || tasklist.waiting) return say("Something hasn't been sent yet. Sign out once you're back online.");
   for (const k of Object.keys(localStorage)) if (k.startsWith("naat.") && k !== "naat.look") localStorage.removeItem(k);
   clearTimeout(polling);
-  chat = github = null;
+  chat = github = tasklist = settled = null;
   say("Signed out. Your chat is still in naat-cloud.");
 }
 
 function help() {
   say(el("div", { className: "rows" }, ...Object.entries(COMMANDS).map(([name, [what, run]]) => el("button", { onclick: run }, el("b", {}, name), what))));
-}
-
-function look() {
-  const next = document.documentElement.dataset.look === "gray" ? "black" : "gray";
-  localStorage.setItem("naat.look", next);
-  applyLook();
-  say(`Background: ${next}.`);
-}
-
-function applyLook() {
-  const gray = localStorage.getItem("naat.look") === "gray";
-  document.documentElement.dataset.look = gray ? "gray" : "black";
-  document.querySelector("meta[name=theme-color]").content = gray ? "#111317" : "#000000";
 }
 
 async function notify() {
@@ -180,7 +192,12 @@ async function poll() {
   if (!chat || document.hidden) return;
   const current = chat;
   if (chat.outbox.length || localStorage.getItem("naat.ring")) await chat.flush();
+  if (tasklist.waiting) await tasklist.flush();
+  if (chat !== current) return;
+  const seen = tasklist.writes;
   await current.refresh();
+  if (chat !== current) return;
+  if (!current.error) await tasklist.update(current.repo, seen);
   if (chat !== current) return;
   clearTimeout(polling);
   polling = setTimeout(poll, chat.waiting.length ? 5000 : 30000);
@@ -191,6 +208,7 @@ function start() {
   if (key) {
     github = connect(key);
     github.signIn(localStorage.getItem("naat.login"));
+    tasklist = new TaskList(github, localStorage, () => chat && drawSwitch());
     chat = new Chat(github, localStorage, () => chat && draw());
   }
   draw(true);
@@ -198,6 +216,7 @@ function start() {
 }
 
 $("composer").addEventListener("submit", (e) => e.preventDefault());
+$("switch").addEventListener("click", switchScreen);
 input.addEventListener("input", resize);
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && (!touch || !chat)) {

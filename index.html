@@ -17,8 +17,9 @@
 <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><b class="accent">na'at</b><span id="where">Whole life</span><span id="state" role="status"></span></header>
+<header><b class="accent">na'at</b><span id="where">Whole life</span><span id="state" role="status"></span><button id="switch" hidden></button></header>
 <main id="log" aria-live="polite"></main>
+<main id="tasks" aria-label="Ongoing tasks" hidden></main>
 <footer>
   <form id="composer" autocomplete="off">
     <span class="prompt" aria-hidden="true">❯</span>

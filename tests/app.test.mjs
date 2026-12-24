@@ -121,3 +121,74 @@ test("commands: help lists them, look changes the background, out forgets the ke
   await page.waitForSelector("text=Signed out");
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), ["naat.look"]);
 });
+
+// --- ongoing tasks ---
+
+const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString("en-CA");
+const LIST = "context/tasks.json";
+const list = (tasks, extra = {}) => ({ [LIST]: JSON.stringify({ v: 1, at: new Date().toISOString(), today: day(0), hidden: 2, inbox: 0, have: ["inbox/old.md"], tasks, ...extra }) });
+const ids = ["00000000000001", "00000000000002", "00000000000003"];
+const TASKS = [
+  { id: ids[0], text: "Send invoice", area: "Engine", day: day(-2) },
+  { id: ids[1], text: "Book physio", area: "Vessel", day: day(0), subtasks: 1 },
+  { id: ids[2], text: "Water plants", area: "Sanctuary", day: day(1), repeats: true },
+];
+const ticks = (hub) => Object.keys(hub.files).filter((f) => f.startsWith("ticks/"));
+
+test("the tasks button opens the computer's tasks and newer to-dos from phone notes", async () => {
+  const hub = fakeGitHub({ ...list(TASKS), "inbox/old.md": "- [ ] Already on the list\n", "inbox/new.md": "---\narea: fuel\n---\n- [ ] Call the bank\n" });
+  const page = await open(hub);
+  await page.waitForSelector("#switch:has-text('tasks 2')");
+  await page.click("#switch");
+  assert.deepEqual(await page.locator("#tasks h2").allInnerTexts(), ["Late", "Today", "Next 7 days", "No date"]);
+  assert.deepEqual(await page.locator("#tasks .what").allInnerTexts(), ["Send invoice", "Book physio", "Water plants", "Call the bank"]);
+  assert.match(await page.locator("#tasks").innerText(), /From your computer[\s\S]*2 private tasks stay/);
+  assert.equal(await page.locator("#composer").isVisible(), false);
+  await page.click("#switch");
+  assert.equal(await page.locator("#composer").isVisible(), true);
+  assert.deepEqual(page.problems, []);
+});
+
+test("ticking saves one file without starting Claude; tapping again takes it back", async () => {
+  const hub = fakeGitHub(list(TASKS));
+  const page = await open(hub);
+  await page.click("#switch:has-text('tasks 2')");
+  await page.click("text=Send invoice");
+  await page.waitForFunction(() => localStorage.getItem("naat.ticks") === "{}");
+  assert.deepEqual(ticks(hub), [`ticks/${ids[0]}.json`]);
+  assert.equal(JSON.parse(hub.files[ticks(hub)[0]]).text, "Send invoice");
+  assert.equal(hub.rings, 0);
+  assert.equal(await page.locator(".task.done").count(), 1);
+  await page.click("text=Send invoice");
+  await page.waitForSelector(".task.done", { state: "detached" });
+  await page.waitForFunction(() => localStorage.getItem("naat.ticks") === "{}");
+  assert.deepEqual(ticks(hub), []);
+});
+
+test("a tick made offline is kept and sent later", async () => {
+  const hub = fakeGitHub(list(TASKS));
+  const page = await open(hub);
+  await page.click("#switch:has-text('tasks 2')");
+  hub.offline = true;
+  await page.click("text=Book physio");
+  await page.waitForSelector("text=saved on this phone");
+  await page.reload();
+  await page.click("#switch:has-text('tasks 1')");
+  await page.waitForSelector(".task.done");
+  hub.offline = false;
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await page.waitForFunction(() => localStorage.getItem("naat.ticks") === "{}");
+  assert.deepEqual(ticks(hub), [`ticks/${ids[1]}.json`]);
+});
+
+test("a repeating task has no tick, and an applied tick leaves with its task", async () => {
+  const hub = fakeGitHub({ ...list(TASKS), [`ticks/${ids[0]}.json`]: "{}" });
+  const page = await open(hub);
+  await page.click("#switch:has-text('tasks 1')");
+  assert.deepEqual((await page.locator("#tasks h2").allInnerTexts()).at(-1), "Done");
+  assert.equal(await page.locator("button.task:has-text('Water plants')").count(), 0);
+  delete hub.files[`ticks/${ids[0]}.json`];
+  Object.assign(hub.files, list(TASKS.slice(1)));
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await page.waitForSelector("text=Send invoice", { state: "detached" });
+});

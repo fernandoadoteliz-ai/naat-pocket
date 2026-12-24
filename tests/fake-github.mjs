@@ -28,6 +28,7 @@ export function fakeGitHub(files = {}) {
       const file = path.slice(`${base}/contents/`.length);
       const old = hub.files[file];
       if (req.method() === "GET") return old === undefined ? send(404, { message: "Not Found" }) : send(200, { sha: sha(old) });
+      if (req.method() === "DELETE") return old === undefined ? send(404, {}) : (delete hub.files[file], send(200, {}));
       if (hub.conflicts > 0) return hub.conflicts--, send(409, { message: "is at abc but expected def" });
       if (old !== undefined && !body.sha) return send(422, { message: '"sha" wasn\'t supplied.' });
       hub.files[file] = Buffer.from(body.content, "base64").toString();

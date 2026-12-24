@@ -12,6 +12,8 @@ phone ──▶ your private repo "naat-cloud" ──▶ a Claude run on your ow
 2. The app edits one issue there, "na'at bell". It holds a message id, never text. That edit starts a [Claude Code cloud task](https://code.claude.com/docs/en/routines).
 3. The run answers with another file, and the app shows it.
 
+The **tasks** button shows what's ongoing: the open tasks your computer last sent (`context/tasks.json`) plus newer to-dos from your phone notes, with the time of that list on top. Tap one to tick it. The tick waits in `ticks/` and your computer ticks the task in the vault the next time na'at opens there. No AI runs for this. Repeating tasks can't be ticked here, because Obsidian makes their next date.
+
 This repo holds only the app. Your notes and your key are never in it.
 
 ## Send to it from anywhere

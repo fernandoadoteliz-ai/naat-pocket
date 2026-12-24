@@ -1,7 +1,5 @@
 // The only file that talks to the network. The owner's key reaches one private
 // repo, naat-cloud; everything the app reads or writes is a file there.
-import { parsePath } from "./thread.js";
-
 const API = "https://api.github.com";
 export const REPO = "naat-cloud";
 const BELL = "na'at bell";
@@ -43,13 +41,9 @@ export function connect(key) {
       return owner;
     },
 
-    /** Every message file as { path, sha, id }, oldest first. */
-    async listMessages() {
-      const { tree } = await call("GET", `${base}/git/trees/main?recursive=1`);
-      return tree
-        .map(({ path, sha }) => ({ path, sha, id: parsePath(path)?.id }))
-        .filter((f) => f.id)
-        .sort((a, b) => (a.id < b.id ? -1 : 1));
+    /** Every file as { path, sha }. */
+    async listFiles() {
+      return (await call("GET", `${base}/git/trees/main?recursive=1`)).tree;
     },
 
     async readBlob(sha) {
@@ -67,6 +61,21 @@ export function connect(key) {
         } catch (e) {
           // 422 without a sha: the file exists, so an earlier try did arrive.
           if (e.status === 422 && !replace) return;
+          if (e.status !== 409 || attempt === 4) throw e;
+          await new Promise((r) => setTimeout(r, 300 * attempt));
+        }
+      }
+    },
+
+    /** Delete a file. One that is already gone is fine. */
+    async remove(path, message) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const { sha } = await call("GET", `${base}/contents/${path}`);
+          await call("DELETE", `${base}/contents/${path}`, { message, branch: "main", sha });
+          return;
+        } catch (e) {
+          if (e.status === 404) return;
           if (e.status !== 409 || attempt === 4) throw e;
           await new Promise((r) => setTimeout(r, 300 * attempt));
         }
