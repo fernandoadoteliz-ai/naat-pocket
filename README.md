@@ -29,3 +29,6 @@ You sign in with a fine-grained GitHub key that opens only `naat-cloud` (Content
 ## Work on it
 
 `npm start` serves the app locally. `npm test` runs it in Chromium against a fake GitHub (needs Playwright installed globally).
+
+## Updates
+The phone keeps a whole version of the app and opens from it, with or without signal. When a new version is out, the app moves to it by itself. If it ever can't start, it says why and offers "try again".
