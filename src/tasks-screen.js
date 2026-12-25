@@ -66,7 +66,7 @@ function museLinks(files, askMuse, pasteMuse) {
   if (!links.length) return [];
   return [
     el("h2", { className: "split" }, el("span", {}, "For Muse"), el("div", {}, el("button", { onclick: () => askMuse(museText(links)) }, "send list"), el("button", { onclick: pasteMuse }, "paste answer"))),
-    el("div", { className: "about muted" }, `${links.length} post${links.length > 1 ? "s" : ""} to describe. Copy what Muse answers, then paste it here.`),
+    el("div", { className: "about muted" }, `${links.length} post${links.length > 1 ? "s" : ""} still waiting for Muse. You can send the list yourself, copy its answer and paste it here.`),
   ];
 }
 
