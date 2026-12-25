@@ -1,6 +1,6 @@
 // Opens offline, and shows a notification when there's something to review. Pushes carry no text.
-const CACHE = "naat-a510db3c602d";
-const FILES = ["./", "style.css", "manifest.webmanifest", "icon-180.png", "src/app.js", "src/boot.js", "src/files.js", "src/github.js", "src/look.js", "src/markdown.js", "src/old-chat.js", "src/push.js", "src/review.js",
+const CACHE = "naat-4c6d4de7106e";
+const FILES = ["./", "style.css", "manifest.webmanifest", "icon-180.png", "src/app.js", "src/areas.js", "src/areas-screen.js", "src/boot.js", "src/files.js", "src/github.js", "src/look.js", "src/markdown.js", "src/old-chat.js", "src/push.js", "src/review.js",
   "src/review-screen.js", "src/tasks-screen.js", "src/tasks.js", "src/update.js",
   "fonts/jetbrains-mono-latin-400-normal.woff2", "fonts/jetbrains-mono-latin-700-normal.woff2"];
 

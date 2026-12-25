@@ -202,3 +202,41 @@ test("settings: the background changes, and signing out forgets the key", async 
   await page.waitForSelector("text=Signed out");
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), ["naat.look"]);
 });
+
+const NOTES = {
+  "naat.json": JSON.stringify({ evening: "20:30", localOnly: ["self", "tribe"] }),
+  [`inbox/${day(-1)}-french.md`]: "---\ntype: goal\narea: craft\n---\n# Speak French\nhttps://example.com/a\nWould be nice\n\n> Link not read\n\nPossible steps:\n- Find a course\n",
+  [`inbox/${day(0)}-film.md`]: `---\narea: craft\ngoal: "[[${day(-1)}-french]]"\n---\nhttps://example.com/b\nA film to practise with\n\n- [ ] Watch it\n`,
+};
+
+test("areas: what each works towards, with steps that aren't tasks, and private ones shut", async () => {
+  const page = await open(fakeGitHub(NOTES));
+  await page.waitForSelector("text=Watch it");
+  assert.equal(await page.locator("button.task").count(), 1);
+  await page.click("#tabs button:has-text('areas')");
+  assert.equal(await page.locator(".area").count(), 9);
+  assert.match(await page.locator("div.area").first().innerText(), /Self[\s\S]*Stays on your computer/);
+  await page.click(".area:has-text('Speak French')");
+  assert.deepEqual(await page.locator("#areas h2").allInnerTexts(), ["Working towards", "To do", "Lately"]);
+  assert.match(await page.locator(".fold:has-text('A film')").innerText(), /for Speak French/);
+  await page.click("summary:has-text('Speak French')");
+  await page.waitForSelector("text=Find a course");
+  await again(page);
+  await page.waitForTimeout(300);
+  assert.ok(await page.locator("text=Find a course").isVisible());
+  await page.click("#areas button.task:has-text('Watch it')");
+  await settled(page);
+  await page.click("text=all areas");
+  assert.equal(await page.locator(".area").count(), 9);
+  assert.deepEqual(page.problems, []);
+});
+
+test("areas: the computer's goals and projects join the phone's, and finished ones go", async () => {
+  const areas = { engine: { goals: [{ name: "case", title: "Promotion", due: day(40), progress: 0.4 }], projects: [{ name: "startup", title: "Startup", paused: true }] } };
+  const page = await open(fakeGitHub({ ...NOTES, ...list([], { areas, have: [`inbox/${day(-1)}-french.md`] }) }));
+  await page.click("#tabs button:has-text('areas')");
+  await page.click(".area:has-text('Promotion, Startup')");
+  assert.match(await page.locator("#areas").innerText(), /Promotion\s+40% · by [\s\S]*Projects\s+Startup\s+paused/);
+  await page.click("text=all areas");
+  assert.equal(await page.locator("text=Speak French").count(), 0);
+});

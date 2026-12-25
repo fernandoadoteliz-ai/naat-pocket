@@ -25,7 +25,7 @@ export class ReviewScreen {
     const moved = r.sortedOk?.areas ?? (this.moved[r.id] ??= {});
     const rows = r.sorted.map((n) => {
       const area = moved[n.note] ?? n.area;
-      const about = n.tasks ? `${n.tasks} task${n.tasks > 1 ? "s" : ""}` : "note";
+      const about = [n.goal ? "goal" : n.tasks ? "" : "note", n.tasks && `${n.tasks} task${n.tasks > 1 ? "s" : ""}`, n.unread && `${n.unread} link${n.unread > 1 ? "s" : ""} not read`].filter(Boolean).join(" · ");
       const pick = el("select", { "aria-label": `Area of ${n.text}`, disabled: !!r.sortedOk, onchange: (e) => {
         if (e.target.value === n.area) delete moved[n.note];
         else moved[n.note] = e.target.value;

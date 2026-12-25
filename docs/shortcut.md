@@ -37,6 +37,27 @@ Two Shortcuts, so that a note written without internet is never lost. The first 
 4  Run Shortcut  na'at send
 ```
 
+## Save a whole page
+
+Some sites, LinkedIn and Instagram among them, refuse automated readers, so na'at can't open those links. This third Shortcut, **na'at page**, sends the text of the page you have open in Safari. Select a part first to send only that. In its details, turn on **Show in Share Sheet** and accept only **Safari web pages**. In the iPhone's Shortcuts settings, under Advanced, turn on **Allow Running Scripts**.
+
+```text
+1  Run JavaScript on Web Page  [Shortcut Input]     the script below
+2  Ask for Input  "Why this one?"                   optional
+3  Text  [Provided Input], an empty line, [JavaScript Result]
+4  Set Variable  Note  to [Text]
+5  the four steps of na'at, from Format Date on
+```
+
+```js
+const picked = String(getSelection()).trim();
+const page = (document.querySelector("main") || document.body).innerText;
+const text = (picked || page).replace(/\n\s*\n+/g, "\n\n").trim().slice(0, 20000);
+completion([location.href, document.title, "", text].join("\n"));
+```
+
+Open a job in Safari, not in the LinkedIn app, and tap "Show more" first. Without the Shortcut, copy the text and paste it into na'at pocket as a note.
+
 na'at sorts the notes once a day, at the evening run. To sort sooner, tap "sort now" in na'at pocket. A daily automation that runs **na'at send** a little before the evening check-in sends what is still waiting.
 
 The capital `Z` in the date format matters: it adds the offset from UTC, so captures sort correctly when you travel.

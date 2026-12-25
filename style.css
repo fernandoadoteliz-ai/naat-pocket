@@ -55,6 +55,16 @@ small { display: block; color: var(--muted); font-size: 13px; }
 .done .what { color: var(--faint); text-decoration: line-through; }
 .done .mark { border-color: var(--ok); }
 
+.area { justify-content: space-between; padding: 11px 18px; }
+.count { flex: none; font-size: 13px; color: var(--accent); }
+.back { padding: 0 18px; }
+.fold { padding: 9px 18px; overflow-wrap: anywhere; }
+.fold summary { list-style: none; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary .what::after { content: " +"; color: var(--accent); }
+.fold[open] summary .what::after { content: " −"; }
+.fold article { padding: 8px 0 4px; color: var(--muted); }
+
 article { padding: 8px 18px; overflow-wrap: anywhere; }
 article > * + * { margin-top: .6em; }
 article ul { padding-left: 0; list-style: none; }

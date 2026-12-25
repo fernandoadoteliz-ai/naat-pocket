@@ -18,7 +18,7 @@ function inline(text) {
     if (/^`[^`]+`$/.test(part)) return el("code", {}, part.slice(1, -1));
     const m = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
     if (m) return link(m[2], m[1]);
-    if (/^https:\/\//.test(part)) return link(part, part);
+    if (/^https:\/\//.test(part)) return link(part, part.replace(/^https:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, ""));
     return part;
   });
 }

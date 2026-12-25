@@ -1,13 +1,14 @@
 # na'at pocket
 
-The phone side of na'at: tasks, a quick add and a review screen, installed on an iPhone's Home Screen. Not a chat. Plain JavaScript modules served as they are by GitHub Pages from `main`: a push to `main` is a release.
+The phone side of na'at: tasks, a quick add, the nine areas and a review screen, installed on an iPhone's Home Screen. Not a chat. Plain JavaScript modules served as they are by GitHub Pages from `main`: a push to `main` is a release.
 
 ## Where things live
 - `src/files.js`: naat-cloud as this phone sees it: cache, and changes waiting to be sent. Every change the app makes goes through `put`. No DOM.
 - `src/github.js`: the only file that uses the network.
 - `src/tasks.js`: the task list and ticks as files, pure. The same file is `bin/tasks.mjs` in naat-cloud, and `src/phone/cloud-tasks.ts` in naat-manager writes the list; change them together.
 - `src/review.js`: quick notes, reviews and answers as files, pure. `bin/review.mjs` in naat-cloud describes the format, and `src/phone/cloud.ts` and `cloud-notes.ts` in naat-manager read it; change them together.
-- `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/review-screen.js`: the two screens. `src/markdown.js`: text as DOM nodes.
+- `src/areas.js`: goals, projects and notes by area, pure. `src/phone/cloud-areas.ts` in naat-manager sends the computer's part; change them together.
+- `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/areas-screen.js`, `src/review-screen.js`: the three screens. `src/markdown.js`: text as DOM nodes.
 - `src/push.js` and `sw.js`: notifications and offline.
 - `src/boot.js`: a message when the app can't start. `src/update.js`: moves an open app to a new version.
 

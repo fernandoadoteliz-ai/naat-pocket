@@ -1,4 +1,5 @@
 // The app around the two screens: sign-in, the add box, settings and polling.
+import { AreasScreen } from "./areas-screen.js";
 import { Files } from "./files.js";
 import { connect } from "./github.js";
 import { applyLook, nextLook } from "./look.js";
@@ -20,7 +21,7 @@ const installed = matchMedia("(display-mode: standalone)").matches || navigator.
 
 let github = null;
 let files = null;
-let review = null;
+let review = null, areas = null;
 let screen = location.hash === "#review" ? "review" : "tasks";
 let settled = null; // tasks already ticked when the task screen opened
 let sorting = 0; // when "sort now" was pressed
@@ -62,14 +63,16 @@ function draw() {
   if (sorting && (Date.now() - sorting > SORT_LIMIT || !unsorted(files.paths, get).length)) sorting = 0;
   const at = files ? screen : "tasks";
   $("tasks").hidden = at !== "tasks";
+  $("areas").hidden = at !== "areas";
   $("review").hidden = $("settings").hidden = at !== "review";
   document.querySelector("footer").hidden = at !== "tasks";
   const open = openCount(list);
   $("tabs").hidden = !files;
-  $("tabs").replaceChildren(...["tasks", "review"].map((name) => el("button", { "aria-current": String(name === at), onclick: () => go(name) }, name, ...(name === "review" && open ? [" ", el("b", {}, String(open))] : []))));
+  $("tabs").replaceChildren(...["tasks", "areas", "review"].map((name) => el("button", { "aria-current": String(name === at), onclick: () => go(name) }, name, ...(name === "review" && open ? [" ", el("b", {}, String(open))] : []))));
 
   if (!files) drawSignIn();
   else if (at === "tasks") drawTasks($("tasks"), files, { settled, sorting, sortNow });
+  else if (at === "areas") areas.show();
   else {
     review.show(list);
     $("settings").replaceChildren(...settings());
@@ -99,6 +102,7 @@ function say(text) {
 function go(name) {
   if (screen !== name) settled = null;
   screen = name;
+  if (name === "areas") areas.picked = null;
   flash = "";
   document.activeElement?.blur();
   draw();
@@ -163,7 +167,7 @@ function signOut() {
   if (files.unsent) return say("Something hasn't been sent yet. Sign out once you're back online.");
   for (const k of Object.keys(localStorage)) if (k.startsWith("naat.") && k !== "naat.look") localStorage.removeItem(k);
   clearTimeout(polling);
-  files = github = review = settled = null;
+  files = github = review = areas = settled = null;
   say("Signed out. Your notes are still in naat-cloud.");
 }
 
@@ -208,6 +212,7 @@ function start() {
     github.signIn(localStorage.getItem("naat.login"));
     files = new Files(github, localStorage, wanted, () => files && draw());
     review = new ReviewScreen($("review"), files, draw);
+    areas = new AreasScreen($("areas"), files, draw);
     const left = leftFromChat(localStorage);
     if (Object.keys(left).length) files.put(left, "phone: left from the chat");
   }

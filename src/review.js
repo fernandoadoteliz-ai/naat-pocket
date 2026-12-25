@@ -1,5 +1,6 @@
 // What na'at shows for review and what the owner answers. Pure: no network, no DOM.
 // bin/review.mjs in naat-cloud describes the files.
+import { recentNotes } from "./areas.js";
 import { AREAS, LIST, newNotes } from "./tasks.js";
 
 const REVIEW = /^review\/(\d{8}T\d{9}Z)\.json$/;
@@ -68,7 +69,7 @@ export function wanted(paths, get) {
   // Until the newest review is read, every quick note looks unsorted.
   const known = !recent.length || get(recent.at(-1)) !== null;
   const notes = list || !paths.includes(LIST) ? newNotes(paths, list) : [];
-  return [SETTINGS, LIST].filter((p) => paths.includes(p)).concat(recent, answers, notes, known ? unsorted(paths, get) : []);
+  return [SETTINGS, LIST].filter((p) => paths.includes(p)).concat(recent, answers, [...new Set([...notes, ...recentNotes(paths)])], known ? unsorted(paths, get) : []);
 }
 
 /** The area the owner moved each note to. */

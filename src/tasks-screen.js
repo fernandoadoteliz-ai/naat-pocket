@@ -32,7 +32,7 @@ function freshness(list) {
   return el("p", { className: old ? "accent" : "" }, `From your computer, ${when}`);
 }
 
-function row(files, task, today) {
+export function taskRow(files, task, today) {
   const about = [
     task.area || "Inbox",
     groupOf(task, today) !== "Today" && task.day && dayLabel(task.day),
@@ -70,7 +70,7 @@ export function drawTasks(box, files, { settled, sorting, sortNow }) {
     const name = t.done && settled.has(t.id) ? "Done" : groupOf(t, today);
     groups.set(name, [...(groups.get(name) ?? []), t]);
   }
-  const draw = ([name, rows]) => [el("h2", { className: name === "Late" ? "bad" : "" }, name), ...rows.map((t) => row(files, t, today))];
+  const draw = ([name, rows]) => [el("h2", { className: name === "Late" ? "bad" : "" }, name), ...rows.map((t) => taskRow(files, t, today))];
   const done = groups.get("Done");
   groups.delete("Done");
   const nodes = [...[...groups].flatMap(draw), ...toSort(files, sorting, sortNow), ...(done ? draw(["Done", done]) : [])];
