@@ -4,10 +4,11 @@ import { Files } from "./files.js";
 import { connect } from "./github.js";
 import { applyLook, nextLook } from "./look.js";
 import { el } from "./markdown.js";
+import { museNote } from "./muse.js";
 import { leftFromChat } from "./old-chat.js";
 import { pushSupported, subscribe } from "./push.js";
-import { capturePath, fromGist, openCount, reviews, SETTINGS, taskFile, unsorted, wanted } from "./review.js";
-import { shareText } from "./share.js";
+import { captureFile, fromGist, openCount, reviews, SETTINGS, taskFile, unsorted, wanted } from "./review.js";
+import { copiedText, shareText } from "./share.js";
 import { ReviewScreen } from "./review-screen.js";
 import { dayLabel, drawTasks, localDay, tasksOf } from "./tasks-screen.js";
 import { keepUpdated } from "./update.js";
@@ -71,7 +72,7 @@ function draw() {
   $("tabs").replaceChildren(...["tasks", "areas", "review"].map((name) => el("button", { "aria-current": String(name === at), onclick: () => go(name) }, name, ...(name === "review" && open ? [" ", el("b", {}, String(open))] : []))));
 
   if (!files) drawSignIn();
-  else if (at === "tasks") drawTasks($("tasks"), files, { settled, sorting, sortNow, askMuse: (text) => shareText(text).then(say) });
+  else if (at === "tasks") drawTasks($("tasks"), files, { settled, sorting, sortNow, askMuse: (text) => shareText(text).then(say), pasteMuse });
   else if (at === "areas") areas.show();
   else {
     review.show(list);
@@ -120,20 +121,19 @@ function resize() {
 function add(kind) {
   const text = input.value.trim();
   if (!text) return input.focus();
-  const now = new Date();
-  let change;
-  if (kind === "task") change = taskFile(text, when.value, now);
-  else {
-    // Names go by the second, so a second note in one second takes the next.
-    while (files.has(capturePath(now))) now.setSeconds(now.getSeconds() + 1);
-    change = { [capturePath(now)]: `${text}${when.value ? `\n\nDate: ${when.value}` : ""}\n` };
-  }
+  const change = kind === "task" ? taskFile(text, when.value, new Date()) : captureFile(`${text}${when.value ? `\n\nDate: ${when.value}` : ""}`, new Date(), (p) => files.has(p));
   input.value = when.value = "";
   resize();
   flash = kind === "task" ? "Task added." : "Note saved.";
   files.put(change, kind === "task" ? "tasks: added on the phone" : "note: from the phone").then(poll);
 }
 
+async function pasteMuse() {
+  const note = museNote(await copiedText());
+  if (!note) return say("No answer copied. Copy it in Muse, or paste it below as a note.");
+  files.put(captureFile(note, new Date(), (p) => files.has(p)), "note: from the phone").then(poll);
+  say("Answer saved.");
+}
 async function sortNow() {
   sorting = Date.now();
   draw();

@@ -32,13 +32,32 @@ export function forMuse(paths, get) {
   return [...links.values()];
 }
 
+const ASK = "Write one line for each Instagram link below.";
+
 export function museText(links) {
-  return `Open each Instagram link below and tell me what it holds.
+  return `${ASK} They go in my notes, so I can find them later by topic.
 
 Start your answer with the line: From Muse
-Then, for each link: the link on its own line, and under it one paragraph on what the post shows and says. Include what is said aloud, names, numbers, places, tools and any steps. Write it in the post's language.
-If you can't open a link, write "Couldn't open it". If you only see the caption and can't hear the audio, say so. Don't guess.
+Then one line per link, with nothing else before, between or after:
+<link> - <the topics it covers, its main point, and every paper, book, film, tool, company, person or place it names>
+
+At most 40 words per line, in English. Keep titles and names as they are. Leave out how people look, their clothes, the setting, the music and requests to follow or comment.
+If you can't open a link, write "Couldn't open it". If you only saw the caption, end the line with "(caption only)". Don't guess.
 
 ${links.slice(0, MAX).join("\n")}
 `;
+}
+
+/** What was copied in Muse, as a quick note. Null when it isn't an answer, such as the list itself. */
+export function museNote(text) {
+  const answer = text.trim();
+  if (answer.includes(ASK) || !answer.match(LINK)) return null;
+  return ANSWER.test(answer) ? answer : `From Muse\n${answer}`;
+}
+
+/** An answer waiting to be filed, in a few words. Null for any other note. */
+export function museTitle(text) {
+  if (!ANSWER.test(text)) return null;
+  const n = new Set([...text.matchAll(LINK)].map((m) => m[2])).size;
+  return `Muse's answer, ${n} post${n === 1 ? "" : "s"}`;
 }

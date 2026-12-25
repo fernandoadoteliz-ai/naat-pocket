@@ -249,14 +249,24 @@ test("for Muse: only unread Instagram links go, without a word of the notes, unt
     [`inbox/${day(0)}-c.md`]: `${link("One1")}\n\n> Link not read\n`,
   });
   const page = await open(hub);
-  await page.waitForSelector("text=1 Instagram link na'at can't open");
+  await page.waitForSelector("text=1 post to describe");
   await page.evaluate(() => { navigator.share = async ({ text }) => { window.shared = text; }; });
   await page.click("text=send list");
   const text = await page.evaluate(() => window.shared);
-  assert.match(text, /reel\/One1\/\n$/);
+  assert.match(text, /one line per link[\s\S]*reel\/One1\/\n$/);
   assert.doesNotMatch(text, /Secret|tribe|evlk|Two2|Three3|linkedin/);
-  await page.fill("#input", "From Muse\nhttps://www.instagram.com/reel/One1/\nA talk about sleep.");
-  await page.click("#add-note");
-  await page.waitForSelector("text=na'at can't open", { state: "detached" });
+  const copy = (t) => page.evaluate((copied) => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { readText: async () => copied } }), t);
+  for (const wrong of ["", "Some words", text]) {
+    await copy(wrong);
+    await page.click("text=paste answer");
+    await page.waitForSelector("text=No answer copied");
+    await page.click("#tabs button:has-text('tasks')");
+  }
+  await copy("https://www.instagram.com/reel/One1/ — A talk about sleep.");
+  await page.click("text=paste answer");
+  await page.waitForSelector("text=Muse's answer, 1 post");
+  assert.equal(await page.locator("text=to describe").count(), 0);
+  await settled(page);
+  assert.deepEqual(under(hub, "chat/phone/").map((f) => hub.files[f]), ["From Muse\nhttps://www.instagram.com/reel/One1/ — A talk about sleep.\n"]);
   assert.deepEqual(page.problems, []);
 });

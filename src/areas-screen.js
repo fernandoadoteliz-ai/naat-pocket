@@ -42,13 +42,13 @@ export class AreasScreen {
   one(a) {
     const today = localDay();
     const part = (title, rows) => (rows.length ? [el("h2", {}, title), ...rows] : []);
-    const aim = (x) => line(x.progress !== undefined && `${Math.round(x.progress * 100)}%`, x.due && `by ${dayLabel(x.due)}`, x.paused && "paused", count(x.unread, "link") && `${count(x.unread, "link")} not read`);
+    const aim = (x) => line(x.progress !== undefined && `${Math.round(x.progress * 100)}%`, x.due && `by ${dayLabel(x.due)}`, x.paused && "paused");
     const goalOf = (n) => a.goals.find((g) => g.name === n.goal)?.title;
     const nodes = [
       ...part("Working towards", a.goals.map((g) => this.fold(g, aim(g)))),
       ...part("Projects", a.projects.map((p) => this.fold(p, aim(p)))),
       ...part("To do", a.tasks.map((t) => taskRow(this.files, t, today))),
-      ...part("Lately", a.notes.map((n) => this.fold(n, line(dayLabel(n.day), goalOf(n) && `for ${goalOf(n)}`, n.unread && `${count(n.unread, "link")} not read`)))),
+      ...part("Lately", a.notes.map((n) => this.fold(n, line(dayLabel(n.day), goalOf(n) && `for ${goalOf(n)}`)))),
     ];
     return [el("button", { className: "back", onclick: () => this.pick(null) }, "‹ all areas"), el("div", { className: "about" }, el("b", {}, name(a.id)), el("span", { className: "muted" }, `  ${ABOUT[a.id]}`)),
       ...(nodes.length ? nodes : [el("p", { className: "empty" }, `Nothing yet. A note with #${a.id} lands here once it's sorted.`)])];

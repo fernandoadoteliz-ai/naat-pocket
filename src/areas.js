@@ -26,7 +26,6 @@ export function parseNote(path, text) {
   return {
     path, name: nameOf(path), day: NOTE.exec(path)?.[1], area: field("area"), task: field("kind") === "task", isGoal: field("type") === "goal",
     goal: field("goal").replace(/^\[\[|\]\]$/g, ""), title: title ?? (first ?? words).replace(/^\s*[-*]\s+(\[.\]\s+)?/, "").trim(), body: words,
-    unread: (words.match(/^>\s*Link not read/gim) ?? []).length,
   };
 }
 

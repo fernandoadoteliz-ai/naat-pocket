@@ -32,6 +32,12 @@ export function capturePath(date) {
   return `chat/phone/${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}${offset}.md`;
 }
 
+/** A quick note as a file. Names go by the second, so a second note in one second takes the next. */
+export function captureFile(text, now, taken) {
+  while (taken(capturePath(now))) now.setSeconds(now.getSeconds() + 1);
+  return { [capturePath(now)]: `${text}\n` };
+}
+
 const reviewPaths = (paths) => paths.filter((p) => REVIEW.test(p)).sort();
 
 /** Quick notes no run has sorted yet. */

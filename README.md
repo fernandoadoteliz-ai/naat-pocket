@@ -11,7 +11,7 @@ phone ──notes, ticks, answers──▶ your private repo "naat-cloud" ◀─
 - **Tasks** is the first screen: what your computer last sent (`context/tasks.json`) and newer to-dos from your phone. Tap one to tick it. Your computer ticks it in the vault at its next sync. Repeating tasks can't be ticked here, because Obsidian makes their next date.
 - **The box** adds a task or a note. A task is on the list at once, without AI. A note waits to be sorted in the evening, or when you tap "sort now". Both are kept on the phone until GitHub has them.
 - **Areas** shows what each of the nine life areas is working towards: goals, projects, open tasks and recent notes, from the phone and the computer. Areas marked private stay on the computer.
-- **For Muse** lists the Instagram links nobody could read. One tap shares only the links with [Muse](https://muse.ai), Meta's AI; you paste its answer back as a note, and it is filed with the notes the links came from.
+- **For Muse** lists the Instagram links nobody could read. One tap shares only the links with [Muse](https://muse.ai), Meta's AI; it answers with one line per post. Copy that, tap **paste answer**, and each line is filed with the note its link came from.
 - **Review** shows how na'at sorted your notes, up to three questions and the weekend plan. You approve, move, answer, keep or drop with a tap, and it counts how often the sorting was right.
 
 It began as a chat. Using it showed that the Claude app is a better place to talk, and that a phone screen is best for adding, checking and approving.
