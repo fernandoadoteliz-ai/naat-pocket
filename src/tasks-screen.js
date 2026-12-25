@@ -1,8 +1,7 @@
 // Draws the ongoing tasks and the notes waiting to be sorted.
 import { el } from "./markdown.js";
 import { groupOf, LIST, mergeTasks, newNotes, tickPath } from "./tasks.js";
-import { forMuse, museText, museTitle } from "./muse.js";
-import { captureId, moves, SETTINGS, unsorted } from "./review.js";
+import { captureId, moves, museTitle, SETTINGS, unsorted } from "./review.js";
 
 const STALE = 48 * 3600 * 1000;
 
@@ -61,17 +60,8 @@ function toSort(files, sorting, sortNow) {
   ];
 }
 
-function museLinks(files, askMuse, pasteMuse) {
-  const links = forMuse(files.paths, (p) => files.get(p));
-  if (!links.length) return [];
-  return [
-    el("h2", { className: "split" }, el("span", {}, "For Muse"), el("div", {}, el("button", { onclick: () => askMuse(museText(links)) }, "send list"), el("button", { onclick: pasteMuse }, "paste answer"))),
-    el("div", { className: "about muted" }, `${links.length} post${links.length > 1 ? "s" : ""} still waiting for Muse. You can send the list yourself, copy its answer and paste it here.`),
-  ];
-}
-
 /** `settled` are the tasks that were already ticked when the screen opened; they go last. */
-export function drawTasks(box, files, { settled, sorting, sortNow, askMuse, pasteMuse }) {
+export function drawTasks(box, files, { settled, sorting, sortNow }) {
   const today = localDay();
   const list = files.json(LIST);
   const groups = new Map();
@@ -83,7 +73,7 @@ export function drawTasks(box, files, { settled, sorting, sortNow, askMuse, past
   const draw = ([name, rows]) => [el("h2", { className: name === "Late" ? "bad" : "" }, name), ...rows.map((t) => taskRow(files, t, today))];
   const done = groups.get("Done");
   groups.delete("Done");
-  const nodes = [...[...groups].flatMap(draw), ...toSort(files, sorting, sortNow), ...museLinks(files, askMuse, pasteMuse), ...(done ? draw(["Done", done]) : [])];
+  const nodes = [...[...groups].flatMap(draw), ...toSort(files, sorting, sortNow), ...(done ? draw(["Done", done]) : [])];
   if (!nodes.length) nodes.push(el("p", { className: "empty" }, files.loaded ? "Nothing due. Add a task or a note below." : "Loading"));
   const notes = [];
   if (tasks.some((t) => t.done)) notes.push(el("p", {}, "Ticked tasks are ticked on your computer at its next sync."));

@@ -38,6 +38,13 @@ export function captureFile(text, now, taken) {
   return { [capturePath(now)]: `${text}\n` };
 }
 
+/** Muse's descriptions of saved posts (bin/muse.mjs in naat-cloud), in a few words. Null for any other note. */
+export function museTitle(text) {
+  if (!/^\W*From Muse\b/i.test(text)) return null;
+  const n = new Set([...text.matchAll(/instagram\.com\/(?:reels?|p|tv)\/([\w-]+)/g)].map((m) => m[1])).size;
+  return `Muse's answer, ${n} post${n === 1 ? "" : "s"}`;
+}
+
 const reviewPaths = (paths) => paths.filter((p) => REVIEW.test(p)).sort();
 
 /** Quick notes no run has sorted yet. */
