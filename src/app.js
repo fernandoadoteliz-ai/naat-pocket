@@ -7,6 +7,7 @@ import { el } from "./markdown.js";
 import { leftFromChat } from "./old-chat.js";
 import { pushSupported, subscribe } from "./push.js";
 import { capturePath, fromGist, openCount, reviews, SETTINGS, taskFile, unsorted, wanted } from "./review.js";
+import { shareText } from "./share.js";
 import { ReviewScreen } from "./review-screen.js";
 import { dayLabel, drawTasks, localDay, tasksOf } from "./tasks-screen.js";
 import { keepUpdated } from "./update.js";
@@ -19,8 +20,7 @@ const GIST_EVERY = 10 * 60000;
 const touch = matchMedia("(pointer: coarse)").matches;
 const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 
-let github = null;
-let files = null;
+let github = null, files = null;
 let review = null, areas = null;
 let screen = location.hash === "#review" ? "review" : "tasks";
 let settled = null; // tasks already ticked when the task screen opened
@@ -71,7 +71,7 @@ function draw() {
   $("tabs").replaceChildren(...["tasks", "areas", "review"].map((name) => el("button", { "aria-current": String(name === at), onclick: () => go(name) }, name, ...(name === "review" && open ? [" ", el("b", {}, String(open))] : []))));
 
   if (!files) drawSignIn();
-  else if (at === "tasks") drawTasks($("tasks"), files, { settled, sorting, sortNow });
+  else if (at === "tasks") drawTasks($("tasks"), files, { settled, sorting, sortNow, askMuse: (text) => shareText(text).then(say) });
   else if (at === "areas") areas.show();
   else {
     review.show(list);

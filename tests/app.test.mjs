@@ -240,3 +240,23 @@ test("areas: the computer's goals and projects join the phone's, and finished on
   await page.click("text=all areas");
   assert.equal(await page.locator("text=Speak French").count(), 0);
 });
+
+test("for Muse: only unread Instagram links go, without a word of the notes, until the answer is pasted", async () => {
+  const link = (id) => `https://www.instagram.com/reel/${id}/?evlk=abc`;
+  const hub = fakeGitHub({
+    [`inbox/${day(-1)}-a.md`]: `---\narea: tribe\n---\n${link("One1")}\nSecret words\n\n> Link not read\n\n${link("Two2")}\n\n> Link read by Muse: A recipe.\n`,
+    [`inbox/${day(-1)}-b.md`]: `${link("Three3")}\n\n> Link not read: Muse couldn't open it\n\nhttps://www.linkedin.com/jobs/view/1/\n\n> Link not read\n`,
+    [`inbox/${day(0)}-c.md`]: `${link("One1")}\n\n> Link not read\n`,
+  });
+  const page = await open(hub);
+  await page.waitForSelector("text=1 Instagram link na'at can't open");
+  await page.evaluate(() => { navigator.share = async ({ text }) => { window.shared = text; }; });
+  await page.click("text=send list");
+  const text = await page.evaluate(() => window.shared);
+  assert.match(text, /reel\/One1\/\n$/);
+  assert.doesNotMatch(text, /Secret|tribe|evlk|Two2|Three3|linkedin/);
+  await page.fill("#input", "From Muse\nhttps://www.instagram.com/reel/One1/\nA talk about sleep.");
+  await page.click("#add-note");
+  await page.waitForSelector("text=na'at can't open", { state: "detached" });
+  assert.deepEqual(page.problems, []);
+});

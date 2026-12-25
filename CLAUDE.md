@@ -8,6 +8,7 @@ The phone side of na'at: tasks, a quick add, the nine areas and a review screen,
 - `src/tasks.js`: the task list and ticks as files, pure. The same file is `bin/tasks.mjs` in naat-cloud, and `src/phone/cloud-tasks.ts` in naat-manager writes the list; change them together.
 - `src/review.js`: quick notes, reviews and answers as files, pure. `bin/review.mjs` in naat-cloud describes the format, and `src/phone/cloud.ts` and `cloud-notes.ts` in naat-manager read it; change them together.
 - `src/areas.js`: goals, projects and notes by area, pure. `src/phone/cloud-areas.ts` in naat-manager sends the computer's part; change them together.
+- `src/muse.js`: the Instagram links to hand to Muse. Only links may go in that list. `src/share.js`: the share sheet, or the clipboard.
 - `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/areas-screen.js`, `src/review-screen.js`: the three screens. `src/markdown.js`: text as DOM nodes.
 - `src/push.js` and `sw.js`: notifications and offline.
 - `src/boot.js`: a message when the app can't start. `src/update.js`: moves an open app to a new version.
