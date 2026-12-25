@@ -1,7 +1,8 @@
 // What na'at shows for review and what the owner answers. Pure: no network, no DOM.
 // bin/review.mjs in naat-cloud describes the files.
 import { recentNotes } from "./areas.js";
-import { AREAS, LIST, newNotes } from "./tasks.js";
+import { habitPaths, logPaths } from "./habits.js";
+import { addDays, AREAS, LIST, newNotes } from "./tasks.js";
 
 const REVIEW = /^review\/(\d{8}T\d{9}Z)\.json$/;
 const CAPTURE = /^chat\/phone\/(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})([+-]\d{2})(\d{2})\.md$/;
@@ -64,7 +65,7 @@ export function reviews(paths, get, now = Date.now()) {
   return reviewPaths(paths).filter((p) => p >= since).reverse().flatMap((path) => {
     const id = REVIEW.exec(path)[1];
     const r = parse(get(path) ?? "null");
-    if (!r || !["message", "sorted", "skipped", "questions", "plan"].some((k) => r[k]?.length)) return [];
+    if (!r || !["message", "sorted", "skipped", "questions", "plan"].some((k) => r[k]?.length) && !r.week) return [];
     const answer = (item) => parse(get(`answers/${id}-${item}.json`) ?? "null");
     return [{ ...r, id, sortedOk: answer("s"), answers: (r.questions ?? []).map((_, i) => answer(`q${i}`)), planned: (r.plan ?? []).map((_, i) => answer(`p${i}`)) }];
   });
@@ -82,7 +83,7 @@ export function wanted(paths, get) {
   // Until the newest review is read, every quick note looks unsorted.
   const known = !recent.length || get(recent.at(-1)) !== null;
   const notes = list || !paths.includes(LIST) ? newNotes(paths, list) : [];
-  return [SETTINGS, LIST].filter((p) => paths.includes(p)).concat(recent, answers, [...new Set([...notes, ...recentNotes(paths)])], known ? unsorted(paths, get) : []);
+  return [SETTINGS, LIST].filter((p) => paths.includes(p)).concat(recent, answers, habitPaths(paths), logPaths(paths, addDays(new Date().toISOString().slice(0, 10), -8)), [...new Set([...notes, ...recentNotes(paths)])], known ? unsorted(paths, get) : []);
 }
 
 /** The area the owner moved each note to. */

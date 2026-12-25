@@ -1,5 +1,6 @@
 // Draws the nine areas, and one of them: what it is working towards, what to do and what was noted.
 import { areasOf } from "./areas.js";
+import { drawHabits } from "./habits-screen.js";
 import { el, markdown } from "./markdown.js";
 import { dayLabel, localDay, taskRow, tasksOf } from "./tasks-screen.js";
 
@@ -46,6 +47,7 @@ export class AreasScreen {
     const goalOf = (n) => a.goals.find((g) => g.name === n.goal)?.title;
     const nodes = [
       ...part("Working towards", a.goals.map((g) => this.fold(g, aim(g)))),
+      ...drawHabits(this.files, today, a.id),
       ...part("Projects", a.projects.map((p) => this.fold(p, aim(p)))),
       ...part("To do", a.tasks.map((t) => taskRow(this.files, t, today))),
       ...part("Lately", a.notes.map((n) => this.fold(n, line(dayLabel(n.day), goalOf(n) && `for ${goalOf(n)}`)))),

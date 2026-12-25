@@ -1,4 +1,5 @@
 // Draws the ongoing tasks and the notes waiting to be sorted.
+import { drawHabits } from "./habits-screen.js";
 import { el } from "./markdown.js";
 import { groupOf, LIST, mergeTasks, newNotes, tickPath } from "./tasks.js";
 import { captureId, moves, museTitle, SETTINGS, unsorted } from "./review.js";
@@ -78,5 +79,5 @@ export function drawTasks(box, files, { settled, sorting, sortNow }) {
   const notes = [];
   if (tasks.some((t) => t.done)) notes.push(el("p", {}, "Ticked tasks are ticked on your computer at its next sync."));
   if (list?.hidden) notes.push(el("p", {}, `${list.hidden} private task${list.hidden > 1 ? "s stay" : " stays"} on your computer (Self and Tribe).`));
-  box.replaceChildren(el("div", { className: "about muted" }, freshness(list)), ...nodes, el("div", { className: "about muted" }, ...notes));
+  box.replaceChildren(...drawHabits(files, today), el("div", { className: "about muted" }, freshness(list)), ...nodes, el("div", { className: "about muted" }, ...notes));
 }

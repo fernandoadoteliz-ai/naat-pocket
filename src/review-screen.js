@@ -64,12 +64,20 @@ export class ReviewScreen {
         : el("span", { className: "choices" }, el("button", { className: "yes", onclick: keep }, "keep"), el("button", { onclick: () => this.answer(r, `p${i}`, { value: "no" }) }, "drop")));
   }
 
+  /** How the habits went, in whole days; na'at's code adds them up. */
+  week({ from, to, habits }) {
+    const about = (h) => [h.before !== undefined && `${h.before} a week before`, h.since && `started ${dayLabel(h.since)}`].filter(Boolean).join(" · ");
+    return [el("h2", {}, `Your week, ${dayLabel(from)} to ${dayLabel(to)}`),
+      ...habits.map((h) => el("div", { className: "sorted" }, el("span", {}, el("span", {}, h.name), el("small", {}, about(h))), el("span", { className: h.kept >= h.days ? "settled" : "muted" }, `${h.kept} of ${h.days} days`)))];
+  }
+
   show(list) {
     // Redrawing would close the keyboard under someone typing an answer.
     if (this.box.contains(document.activeElement) && document.activeElement.matches("input, select")) return;
     const nodes = list.flatMap((r) => [
       el("div", { className: "about muted" }, stamp(r.at)),
       ...(r.message ? [el("article", {}, ...markdown(r.message))] : []),
+      ...(r.week ? this.week(r.week) : []),
       ...(r.sorted?.length ? this.sorted(r) : []),
       ...(r.skipped?.length ? [el("h2", {}, "Not sorted here"), ...r.skipped.map((n) => el("div", { className: "sorted" }, el("span", {}, el("span", {}, n.text), el("small", {}, n.why))))] : []),
       ...(r.questions?.length ? [el("h2", {}, r.questions.length > 1 ? "Questions" : "A question"), ...r.questions.flatMap((q, i) => this.question(r, q, i))] : []),
