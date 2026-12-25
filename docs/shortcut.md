@@ -19,11 +19,12 @@ One Shortcut sends every note straight to `naat-cloud`. It first saves the note 
          Request Body: JSON
            message  (Text)  capture
            content  (Text)  [Base64 Encoded]
-9     If [Contents of URL] [contains] sha    saved now, or by an earlier try
-10      Delete Files [Repeat Item]           Confirm Before Deleting: Off
-11    End If
-12  End Repeat
-13  Show Notification  "Sent to na'at"
+9     Text  [Contents of URL]                the answer as text, so the next step can search it
+10    If [Text] [contains] sha               saved now, or by an earlier try
+11      Delete Files [Repeat Item]           Confirm Before Deleting: Off
+12    End If
+13  End Repeat
+14  Show Notification  "Sent to na'at"
 ```
 
 Without internet, step 8 stops the Shortcut with an error. The note is already in the folder by then.
