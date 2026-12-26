@@ -10,6 +10,7 @@ The phone side of na'at: tasks, a quick add, the nine areas and a review screen,
 - `src/habits.js`: habits and the days they were kept, pure. The same file is `bin/habits.mjs` in naat-cloud; change them together. `src/habits-screen.js` draws them.
 - `src/areas.js`: goals, projects and notes by area, pure. `src/phone/cloud-areas.ts` in naat-manager sends the computer's part; change them together.
 - `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/areas-screen.js`, `src/review-screen.js`: the three screens. `src/markdown.js`: text as DOM nodes.
+- `src/xolo.js`: the mascot's drawings, pure. `src/tui/mascot/xolo.ts` in naat-manager draws the same dog; change them together. `src/xolo-view.js` puts it on the add box.
 - `src/push.js` and `sw.js`: notifications and offline.
 - `src/boot.js`: a message when the app can't start. `src/update.js`: moves an open app to a new version.
 

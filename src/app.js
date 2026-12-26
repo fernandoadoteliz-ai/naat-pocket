@@ -10,9 +10,11 @@ import { captureFile, fromGist, openCount, reviews, SETTINGS, taskFile, unsorted
 import { ReviewScreen } from "./review-screen.js";
 import { dayLabel, drawTasks, localDay, tasksOf } from "./tasks-screen.js";
 import { keepUpdated } from "./update.js";
+import { xoloOn } from "./xolo-view.js";
 
 const $ = (id) => document.getElementById(id);
 const input = $("input"), when = $("when");
+const xolo = xoloOn($("xolo"));
 const KEY_URL = "https://github.com/settings/personal-access-tokens/new?name=naat-pocket&description=Lets+na%27at+pocket+read+and+write+your+private+naat-cloud+repo&expires_in=90&contents=write&issues=write";
 const SORT_LIMIT = 10 * 60000;
 const GIST_EVERY = 10 * 60000;
@@ -77,6 +79,7 @@ function draw() {
     $("settings").replaceChildren(...settings());
   }
   const error = files?.error;
+  xolo(!files ? null : error && !error.status ? "offline" : sorting ? "thinking" : unsorted(files.paths, get).length ? "notes" : "idle");
   $("state").textContent = !files ? "" : error && !error.status ? (files.unsent ? "saved, offline" : "offline") : files.unsent ? "saving" : "";
   $("notice").textContent = error?.status ? problem(error) : files ? flash : "";
   $("notice").classList.toggle("bad", !!error?.status);
@@ -224,7 +227,7 @@ input.addEventListener("keydown", (e) => {
   files ? add("task") : signIn();
 });
 // Taking the press here would close the phone's keyboard after every task.
-for (const id of ["add-task", "add-note"]) $(id).addEventListener("pointerdown", (e) => e.preventDefault());
+for (const id of ["add-task", "add-note", "xolo"]) $(id).addEventListener("pointerdown", (e) => e.preventDefault());
 document.addEventListener("visibilitychange", poll);
 addEventListener("online", poll);
 navigator.serviceWorker?.addEventListener("message", (e) => e.data === "review" && files && go("review"));

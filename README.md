@@ -11,6 +11,7 @@ phone ──notes, ticks, answers──▶ your private repo "naat-cloud" ◀─
 - **Tasks** is the first screen: what your computer last sent (`context/tasks.json`) and newer to-dos from your phone. Tap one to tick it. Your computer ticks it in the vault at its next sync. Repeating tasks can't be ticked here, because Obsidian makes their next date.
 - **Habits** sit above the tasks: one tap logs today, another takes it back. Seven dots show the last 7 days next to how many you aim for. A note such as "I read 14 pages" counts too. No streaks, no reminders.
 - **The box** adds a task or a note. A task is on the list at once, without AI. A note waits to be sorted in the evening, or when you tap "sort now". Both are kept on the phone until GitHub has them.
+- **The xolo** on the box is na'at's mascot: it rests, stands while your notes are sorted, holds a note while some wait, and sleeps when you're offline. Tap it to change its pose.
 - **Areas** shows what each of the nine life areas is working towards: goals, projects, open tasks and recent notes, from the phone and the computer. Areas marked private stay on the computer.
 - Instagram links are described by [Muse](https://muse.ai), Meta's AI, through a repo that naat-cloud shares with it. Pocket has nothing to do for that.
 - **Review** shows how na'at sorted your notes, up to three questions, the weekend plan and, on Fridays, how your habits went. You approve, move, answer, keep or drop with a tap, and it counts how often the sorting was right.
