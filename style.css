@@ -55,6 +55,9 @@ small { display: block; color: var(--muted); font-size: 13px; }
 .done .what { color: var(--faint); text-decoration: line-through; }
 .done .mark { border-color: var(--ok); }
 
+.dots { margin-left: auto; flex: none; letter-spacing: 2px; color: var(--faint); }
+.dots b { color: var(--ok); font-weight: 400; }
+
 .area { justify-content: space-between; padding: 11px 18px; }
 .count { flex: none; font-size: 13px; color: var(--accent); }
 .back { padding: 0 18px; }

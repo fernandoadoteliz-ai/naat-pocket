@@ -7,6 +7,7 @@ The phone side of na'at: tasks, a quick add, the nine areas and a review screen,
 - `src/github.js`: the only file that uses the network.
 - `src/tasks.js`: the task list and ticks as files, pure. The same file is `bin/tasks.mjs` in naat-cloud, and `src/phone/cloud-tasks.ts` in naat-manager writes the list; change them together.
 - `src/review.js`: quick notes, reviews and answers as files, pure. `bin/review.mjs` in naat-cloud describes the format, and `src/phone/cloud.ts` and `cloud-notes.ts` in naat-manager read it; change them together.
+- `src/habits.js`: habits and the days they were kept, pure. The same file is `bin/habits.mjs` in naat-cloud; change them together. `src/habits-screen.js` draws them.
 - `src/areas.js`: goals, projects and notes by area, pure. `src/phone/cloud-areas.ts` in naat-manager sends the computer's part; change them together.
 - `src/app.js`: sign-in, the add box, settings, polling. `src/tasks-screen.js`, `src/areas-screen.js`, `src/review-screen.js`: the three screens. `src/markdown.js`: text as DOM nodes.
 - `src/push.js` and `sw.js`: notifications and offline.
