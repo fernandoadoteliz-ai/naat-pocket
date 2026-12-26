@@ -101,7 +101,23 @@ select:disabled { color: var(--muted); opacity: 1; }
 #notice.bad { color: var(--bad); }
 #settings { display: flex; justify-content: space-between; padding: 0 6px max(10px, env(safe-area-inset-bottom)); }
 
-footer { padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
+footer { position: relative; padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
+/* The xolo stands on the add box: the list and the notice leave it room. */
+#xolo { position: absolute; right: 14px; bottom: 100%; display: flex; align-items: flex-end; background: none; }
+#xolo svg { display: block; overflow: visible; }
+#xolo g + g { visibility: hidden; }
+#tasks { padding-bottom: 48px; }
+#notice:has(+ #settings + footer #xolo:not([hidden])) { padding-right: 100px; }
+@media (prefers-reduced-motion: no-preference) {
+  #xolo.idle g:first-child, #xolo.notes g:first-child { animation: rest 6s step-end infinite; }
+  #xolo.idle g + g, #xolo.notes g + g { animation: move 6s step-end infinite; }
+  #xolo.thinking g:first-child { animation: wag .9s step-end infinite; }
+  #xolo.thinking g + g { animation: wag .9s step-end -.45s infinite; }
+}
+@keyframes rest { 97% { visibility: hidden; } }
+@keyframes move { 97% { visibility: visible; } }
+@keyframes wag { 0% { visibility: visible; } 50% { visibility: hidden; } }
+
 #composer { position: relative; display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 14px; }
 #composer:focus-within { border-color: var(--muted); }
 #input {

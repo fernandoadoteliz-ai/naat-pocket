@@ -1,7 +1,7 @@
 // Opens offline, and shows a notification when there's something to review. Pushes carry no text.
-const CACHE = "naat-dc078bc4d1f5";
+const CACHE = "naat-d1f610b4ea1f";
 const FILES = ["./", "style.css", "manifest.webmanifest", "icon-180.png", "src/app.js", "src/areas.js", "src/areas-screen.js", "src/boot.js", "src/files.js", "src/github.js", "src/habits.js", "src/habits-screen.js", "src/look.js", "src/markdown.js", "src/old-chat.js", "src/push.js", "src/review.js",
-  "src/review-screen.js", "src/tasks-screen.js", "src/tasks.js", "src/update.js",
+  "src/review-screen.js", "src/tasks-screen.js", "src/tasks.js", "src/update.js", "src/xolo.js", "src/xolo-view.js",
   "fonts/jetbrains-mono-latin-400-normal.woff2", "fonts/jetbrains-mono-latin-700-normal.woff2"];
 
 // The name is a fingerprint of the files (npm test says when it's out of date). A copy
